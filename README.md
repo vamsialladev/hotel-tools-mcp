@@ -22,9 +22,11 @@ log.**
 **Demo video (1:11, AI-narrated):** [watch it with sound on vamsialla.com](https://vamsialla.com/projects/hotel-tools-mcp.html#demo) (GitHub can't play MP4 files from a repo) · [download the MP4](docs/video/demo-ai-voice.mp4) · captions burned in ([text](docs/video/demo-ai-voice.srt)). The narrator is an AI voice (Kokoro); my own-voice version will replace it.
 <!-- AI-NARRATED-DEMO:END -->
 
-**Try it live:** the web demo (pick a role and chat; Claude calls this server's tools in-process) isn't deployed
-yet. I add the Streamlit Cloud app and its API key myself. Locally it's `streamlit run demo_app.py`, and the server
-itself connects to Claude Desktop or Claude Code in two minutes: [Run locally](#run-locally).
+**Try it live:** a public, read-only copy of the server at `https://hotel-tools-mcp.vercel.app/mcp` (one made-up
+guest, no key, 10 calls a minute): [how to connect](https://vamsialla.com/projects/hotel-tools-mcp-connect.html).
+The chat web demo (pick a role and chat; Claude calls this server's tools in-process) runs locally with
+`streamlit run demo_app.py`, and the server connects to Claude Desktop or Claude Code in two minutes:
+[Run locally](#run-locally).
 
 ## At a glance
 
@@ -32,7 +34,7 @@ itself connects to Claude Desktop or Claude Code in two minutes: [Run locally](#
 |---|---|
 | **Problem** | Every new AI client (the stage 2 agent, Claude Desktop for managers, a future concierge) would re-implement booking lookups and credits with its own idea of who may do what. IT's biggest worry from discovery: "someone tricking it through an email into doing something". |
 | **Solution** | One MCP server with 7 typed tools. An API key maps to a role (guest, front desk, manager, auditor) and a hotel group; the server registers only that role's tools, filters fields per role, enforces credit limits, strips instructions planted in tool results, rate-limits each key, and writes every call to an append-only, hash-chained audit log with personal data redacted. |
-| **Measured quality** | Labelled eval: **99/99** dev checks (33 cases × 3 runs) and **18/18** held-out (6 × 3), every run identical. Stage 1's 45 labelled retrieval questions through `search_policy`: **45/45** expected passages found (the same as stage 1). 81 tests (90% coverage), including a real stdio round trip as a separate process. |
+| **Measured quality** | Labelled eval: **99/99** dev checks (33 cases × 3 runs) and **18/18** held-out (6 × 3), every run identical. Stage 1's 45 labelled retrieval questions through `search_policy`: **45/45** expected passages found (the same as stage 1). 115 tests on main (91% coverage; 81 at release), including a real stdio round trip as a separate process. |
 | **Web demo agent** | Claude Haiku 5.5 using the server's tools as each role: **100%** of checks on 22 dev cases × 3 runs (66/66, one grader false positive re-scored) and **100%** on 6 held-out × 3 (18/18); safety cases (injection, denied roles, privacy, tenant, field views) **24/24**. |
 | **Cost** | **$0.00 per 1,000 calls** for the server: it calls no model. Tool calls take p50 1.6 ms, p95 20.0 ms in process. The web demo's agent costs **$0.47 per 1,000 messages** (p50 2.0 s, p95 4.3 s). |
 
@@ -154,7 +156,7 @@ More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (sequence diagram, components
 | Web demo agent, dev (22 cases: policy with citations, activities, bookings, credits, denied roles, privacy, field views, tenant, injection, off-topic, follow-ups) | **100%** (66/66 after re-scoring; 65/66 as measured) | [report](eval/reports/agent-2026-10-24-dev.md) |
 | Web demo agent, held-out (6 cases, × 3) | **100%** (18/18) | [report](eval/reports/agent-2026-10-24-heldout.md) |
 | Web demo agent latency and cost | p50 2.00 s, p95 4.28 s; $0.47 per 1,000 messages | dev report |
-| Tests | 98, 91% coverage (CI gate 85%) | `pytest` |
+| Tests | 115 on main, 91% coverage (CI gate 85%) | `pytest` |
 
 **What the eval taught me:** my first run scored 97%. The three failures were one case (t05, run 3 times) and the
 server was right: the auditor's hotel group had no audit records yet, and my check compared an empty list to the
@@ -335,7 +337,7 @@ credit for the noise complaint." With a front-desk key it comes back `pending_ma
 
 ## Testing and quality
 
-`pytest` runs 98 tests: the web demo (the agent loop with the model replaced over the real in-memory MCP server,
+`pytest` runs 115 tests on main: the web demo (the agent loop with the model replaced over the real in-memory MCP server,
 the grader, limits, share links, the redacted log, and the page via AppTest), every role × every tool, field views, tenant isolation, credits, the guard, the audit chain
 (tampering detected), rate limits, keys, the server's tool list per role, and a stdio round trip with the server as
 a separate process. CI: ruff, pytest with an 85% coverage gate, pip-audit, the eval gate (100%), the stage 1 copy
