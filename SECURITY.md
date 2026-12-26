@@ -74,4 +74,6 @@ password). The MCP server itself doesn't need the package.
 3. **Investigate:** Admin → paste the reference → waterfall; the audit chain for server calls.
 4. **Fix:** add the case to the eval or red-team suite first, then fix, then run both gates.
 
-Known limitations: demo API keys (docs/AUTH.md), pattern-based injection guard, local files rather than a database.
+Known limitations: demo API keys (docs/AUTH.md), pattern-based injection guard, local files rather than a database. The
+dependency audit skips one finding until 2027-01-31: `pillow` CVE-2026-137940, which has no fixed version (decision 16
+in [docs/DECISIONS.md](docs/DECISIONS.md)).

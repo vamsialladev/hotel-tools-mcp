@@ -156,3 +156,16 @@ Each: context, decision, tradeoff, result.
 - **Result:** 5 tests (`tests/test_public.py`): only the 3 read tools are listed, real answers with sources, another
   guest's booking is "not found", the guest's own booking shows guest fields only, a write called by name is
   refused, the 11th call in a minute is rate-limited. Checked locally under uvicorn with a fresh index folder.
+
+## 16. One dated exception in the dependency audit: pillow, until 2027-01-31 (2026-12-26)
+
+- **Context:** `pillow` CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9, medium) affects every version up to 13.0.0, and no fixed
+  version exists. The web demo gets `pillow` through Streamlit; the MCP server and the public endpoint don't install it.
+  The audit is a required check, so this one finding blocked every merge.
+- **Decision:** the owner accepted the risk on 2026-12-26, until 2027-01-31. The audit step in `ci.yml` skips this one
+  ID and nothing else. The date is in the step itself: from 2027-02-01 the finding is reported again.
+- **Why the risk is low here:** a crash needs a crafted TIFF passed to pillow's `ImageMath`. This repo's code doesn't use
+  it (searched 2026-12-26), and the web demo has no file upload.
+- **Trade-off:** if a later change starts to use `ImageMath` or adds uploads, the audit won't warn about it before the
+  date.
+- **Recheck by 2027-01-31:** if a fixed version is out, install it and remove the exception. If not, decide again.
