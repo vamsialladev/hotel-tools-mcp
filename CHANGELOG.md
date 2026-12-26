@@ -5,6 +5,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follo
 
 
 ## [Unreleased]
+### Security
+- `pypdf` 6.21 → 7.2.0, the lowest version with the fix for CVE-2026-150312 (a crafted PDF can use a lot of memory).
 ### Added
 - A public read-only demo endpoint (`asgi.py`, `hotel_tools.public`): Streamable HTTP, stateless, one synthetic guest, no write tools, 10 calls a minute (decision 15).
 - A short page at `/` on the public endpoint that explains it and links to the connect page.

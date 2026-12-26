@@ -9,7 +9,7 @@ description = "Stage 7: an MCP server with the hotel group's tools, role-based a
 requires-python = ">=3.12"
 license = { text = "MIT" }
 authors = [{ name = "Vamsi Alla" }]
-dependencies = ["mcp~=2.3", "rank-bm25==0.2.2", "numpy~=2.5", "pypdf~=6.21"]
+dependencies = ["mcp~=2.3", "rank-bm25==0.2.2", "numpy~=2.5", "pypdf~=7.2.0"]
 
 [project.scripts]
 hotel-tools-mcp = "hotel_tools.server:main"
